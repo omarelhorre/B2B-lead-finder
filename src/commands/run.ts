@@ -16,6 +16,8 @@ import { OutreachStore } from "../tracking/outreach-store.js";
 import { SuppressionList } from "../tracking/suppression.js";
 import { ComplianceGate } from "../compliance/gate.js";
 import { Pipeline } from "../pipeline/pipeline.js";
+import { TelegramNotifier } from "../notifications/telegram.js";
+import { ReplyDetector, ImapflowReader } from "../imap/reply-detector.js";
 
 export default {
   summary: "Run the outreach pipeline",
@@ -50,6 +52,7 @@ export default {
     });
     const store = new OutreachStore(paths.outreach);
     const suppression = new SuppressionList(paths.suppression);
+    const telegram = new TelegramNotifier({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID });
     const gate = new ComplianceGate(
       {
         allowedCountries: env.ALLOWED_COUNTRIES,
@@ -75,7 +78,16 @@ export default {
     process.once("SIGTERM", onSignal);
 
     // --- Run ----------------------------------------------------------------
-    const pipeline = new Pipeline({ leadSource, extractor, analyzer, generator, sender, store, gate });
+    const pipeline = new Pipeline({
+      leadSource,
+      extractor,
+      analyzer,
+      generator,
+      sender,
+      store,
+      gate,
+      notifier: telegram.enabled() ? telegram : undefined,
+    });
     try {
       const summary = await pipeline.run({
         dryRun,
@@ -85,9 +97,42 @@ export default {
         signal: controller.signal,
       });
       this.report(summary, dryRun);
+
+      // --- Reply detection (real runs only, when IMAP is configured) --------
+      if (!dryRun && env.IMAP_HOST) {
+        await this.detectReplies(env, store, suppression, telegram);
+      }
     } finally {
       process.removeListener("SIGINT", onSignal);
       process.removeListener("SIGTERM", onSignal);
+    }
+  },
+
+  async detectReplies(
+    env: ReturnType<typeof loadConfig>["env"],
+    store: OutreachStore,
+    suppression: SuppressionList,
+    telegram: TelegramNotifier,
+  ): Promise<void> {
+    logger.info("Checking inbox for replies (IMAP)…");
+    const reader = new ImapflowReader({
+      host: env.IMAP_HOST,
+      port: env.IMAP_PORT,
+      secure: env.IMAP_SECURE,
+      user: env.IMAP_USER,
+      pass: env.IMAP_PASS,
+    });
+    const detector = new ReplyDetector({
+      reader,
+      store,
+      suppression,
+      notify: telegram.enabled() ? (text) => telegram.send(text) : undefined,
+    });
+    try {
+      const r = await detector.poll();
+      logger.info(`Replies: scanned ${r.scanned}, matched ${r.matched}, replies ${r.replies}, STOP ${r.stops}.`);
+    } catch (err) {
+      logger.warn("Reply detection failed", err instanceof Error ? err.message : String(err));
     }
   },
 
