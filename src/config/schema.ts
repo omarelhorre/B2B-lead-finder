@@ -58,6 +58,14 @@ export const EnvSchema = z.object({
   // Analysis
   PAGESPEED_API_KEY: z.string().default(""),
 
+  // Email content
+  SENDER_SOCIAL_PROOF: z
+    .string()
+    .default("j'ai récemment développé la plateforme AQLUMA et plusieurs sites pour des indépendants"),
+  CALL_WINDOW: z.string().default("9h–midi"),
+  MAX_WORDS: intFromEnv({ min: 40 }).default("120"),
+  DKIM_SELECTOR: z.string().default("default"),
+
   // Compliance
   ALLOWED_COUNTRIES: csvList.default("MA"),
   DAILY_CAP: intFromEnv({ min: 1 }).default("20"),
