@@ -1,0 +1,3 @@
+id,business_name,website,email,domain,country,status,observation,message_id,subject,sent_at,replied_at,updated_at,error
+1,Boulangerie Atlas,https://boulangerie-atlas.ma,contact@boulangerie-atlas.ma,boulangerie-atlas.ma,MA,sent,Le site n'est pas en HTTPS,<abc123@votredomaine.ma>,Une remarque sur votre site,2026-07-08T09:12:00.000Z,,2026-07-08T09:12:00.000Z,
+2,Garage El Amine,http://garage-elamine.ma,info@garage-elamine.ma,garage-elamine.ma,MA,replied,Pas de numéro de téléphone cliquable sur mobile,<def456@votredomaine.ma>,Une remarque sur votre site,2026-07-08T10:03:00.000Z,2026-07-09T14:20:00.000Z,2026-07-09T14:20:00.000Z,

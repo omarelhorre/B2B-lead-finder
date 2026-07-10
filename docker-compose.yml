@@ -1,0 +1,14 @@
+services:
+  b2b:
+    build: .
+    image: b2b-lead-finder:latest
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    # Reach a Postfix running on the Docker host (Linux):
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Override the default command, e.g.:
+    #   docker compose run --rm b2b run --dry-run
+    command: ["--help"]
