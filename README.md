@@ -70,4 +70,17 @@ Only emails a business publishes on its own site are collected.
 
 ## Status
 
-Phase 0 (scaffold) complete. See the project plan for the phased roadmap.
+All phases (0–8) complete: scaffold, pluggable AI provider, lead discovery +
+email extraction, store/suppression/compliance gate, site analysis, French email
+generation, sending + deliverability + dry-run, Telegram + IMAP reply detection,
+and the polish commands (`init`, `status`, `export`). 130 unit tests.
+
+First run:
+
+```bash
+b2b init            # interactive setup (writes .env, seeds data/leads.csv)
+# edit data/leads.csv with real leads
+b2b run --dry-run   # preview — nothing sent, nothing written
+b2b run             # send for real
+b2b status          # stats
+```

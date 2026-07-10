@@ -27,7 +27,7 @@ function rowToRecord(row: Record<string, string>): OutreachRecord {
   };
 }
 
-function recordToRow(r: OutreachRecord): Record<string, string> {
+export function outreachToRow(r: OutreachRecord): Record<string, string> {
   return {
     id: r.id,
     business_name: r.businessName,
@@ -60,7 +60,7 @@ export class OutreachStore {
   }
 
   private writeAll(records: OutreachRecord[]): void {
-    writeCsvAtomic(this.filePath, OUTREACH_COLUMNS, records.map(recordToRow));
+    writeCsvAtomic(this.filePath, OUTREACH_COLUMNS, records.map(outreachToRow));
   }
 
   /** Append a new record, assigning a monotonic id and updatedAt. Returns it. */
