@@ -1,7 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git init *)"
+      "Bash(git init *)",
+      "Bash(npm --version)",
+      "Bash(command -v nvm)",
+      "Read(//usr/bin/**)",
+      "Bash(gh auth *)"
     ]
   }
 }
